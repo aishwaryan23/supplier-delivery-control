@@ -64,6 +64,9 @@ createOrReplace
 		column 'Delay group' = SWITCH(TRUE(), deliveries[days_late] = 0, "0 On time", deliveries[days_late] <= 7, "1 to 7 days", deliveries[days_late] <= 14, "8 to 14 days", "More than 14 days")
 			summarizeBy: none
 
+		column 'Delivery status' = IF(deliveries[days_late] > 0, "Late", "On time")
+			summarizeBy: none
+
 		measure 'Money at risk' = SUMX(deliveries, IF(deliveries[days_late] > 0, deliveries[ordered_qty], deliveries[ordered_qty] - deliveries[delivered_qty]) * deliveries[unit_price])
 			formatString: $#,0
 

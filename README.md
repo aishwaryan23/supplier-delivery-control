@@ -70,11 +70,11 @@ There are two reports on one data model.
 
 ![Overview page](docs/power_bi/1_overview.png)
 
-**2. Suppliers:** score and rank for each supplier, money at risk, and a chart of order volume against on-time rate.
+**2. Suppliers:** a score out of 100 for each supplier, sorted from best to worst, late and on-time lines per supplier, and money at risk.
 
 ![Suppliers page](docs/power_bi/2_suppliers.png)
 
-**3. Causes of delay:** a tree to click through supplier, country, shipment mode and item.
+**3. Causes of delay:** a tree to click through supplier, country, shipment mode and item. A click on **+** splits a bar further.
 
 ![Causes of delay page](docs/power_bi/3_causes_of_delay.png)
 

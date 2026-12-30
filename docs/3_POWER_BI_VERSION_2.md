@@ -12,7 +12,8 @@ This is the second report. It uses the same data model as the first one, *Suppli
 
 1. **Overview:** key message in words, six cards (on-time rate, perfect orders, late value, late value share, money at risk, open cases),
    on-time rate over 3 months with the 95% target, late value per month, share of late lines by supplier, late value by country.
-2. **Suppliers:** table with score, rank and money at risk for each supplier, bubble chart (number of lines, on-time rate, order value).
+2. **Suppliers:** bar chart of the score for each supplier, best first, with scores below 95 in orange, late and on-time lines per supplier,
+   money at risk per supplier.
 3. **Causes of delay:** a tree that splits the late lines by supplier, country, shipment mode or item, length of the delays, late lines by country,
    on-time rate by shipment mode.
 4. **Errors and cases:** five cards, errors by reason and supplier, open and closed cases, value of missing pieces.
@@ -20,7 +21,7 @@ This is the second report. It uses the same data model as the first one, *Suppli
 6. **Flow tests:** each test of the three flows with expected and actual result. The table `flow_tests` has no relationship to the other
    tables, so test rows never change the business numbers.
 
-Pages 1 to 4 have filters for year and supplier.
+The design is the Power BI theme *Tidal* with black text. Pages 1 to 4 have filters for year and supplier.
 
 ## Numbers the report must show (calculated with Python)
 
@@ -71,11 +72,11 @@ The page must say this next to the figures.
 
 ## Formulas
 
-All 25 measures are in [measures.tmdl](../powerbi-data/measures.tmdl). The flow test table with its 3 measures is in
+All 25 measures are in [measures.tmdl](../powerbi-data/measures.tmdl). The file also has the calculated columns, for example `Delivery status` (late or on time). The flow test table with its 3 measures is in
 [flow_tests.tmdl](../powerbi-data/flow_tests.tmdl). To add them to a model, open **TMDL view** in Power BI, paste the text and click **Apply**.
 Then refresh the model.
 
 ## What was checked
 
 On 30 December 2026 the numbers in the finished report were compared with the table above and matched: without a filter, for SUP-09, and for SUP-09 in 2013
-(74.3% on time, 72.1% perfect orders, $8.7 million late value). All 15 rows of the scorecard match too.
+(74.3% on time, 72.1% perfect orders, $8.7 million late value). All 15 supplier scores match too.
