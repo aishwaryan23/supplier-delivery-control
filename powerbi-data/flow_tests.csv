@@ -1,0 +1,13 @@
+test_no,flow,test_case,expected,actual,result
+1,Delivery check,Good rows,2 rows in Deliveries,2 rows saved,Passed
+2,Delivery check,Order number is missing,1 row MISSING_VALUE in Errors,1 row MISSING_VALUE,Passed
+3,Delivery check,More delivered than ordered,1 row WRONG_QUANTITY in Errors,1 row WRONG_QUANTITY,Passed
+4,Delivery check,Same order line twice,1 row DUPLICATE in Errors,1 row DUPLICATE,Passed
+5,Delivery check,20 days late,"Saved, plus case Late with priority High","Saved, case Late, High",Passed
+6,Delivery check,3 pieces missing,"Saved, plus case Short with priority Normal","Saved, case Short, Normal",Passed
+7,Delivery check,File without a table,Failure message in Messages,Failure message arrived,Passed
+8,Case approval,Manager approves,Case is Accepted,Case Accepted,Passed
+9,Case approval,Manager rejects with a comment,Case is Escalated and the comment is saved,"Escalated, comment saved",Passed
+10,Case approval,No answer in time,Reminder in Messages,2 reminders arrived,Passed
+11,Case approval,Quick answer,No reminder,No reminder came,Passed
+12,Monday report,Start by hand,Report numbers match the lists,"15 deliveries, 80.0% on time, 18 errors, 6 open cases",Passed

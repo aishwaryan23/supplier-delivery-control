@@ -1,0 +1,68 @@
+createOrReplace
+
+	table flow_tests
+
+		measure 'Tests run' = CALCULATE(COUNTROWS(flow_tests), flow_tests[result] <> "Open") + 0
+			formatString: 0
+
+		measure 'Tests passed' = CALCULATE(COUNTROWS(flow_tests), flow_tests[result] = "Passed") + 0
+			formatString: 0
+
+		measure 'Tests planned' = COUNTROWS(flow_tests)
+			formatString: 0
+
+		column test_no
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: [test_no]
+
+		column flow
+			dataType: string
+			summarizeBy: none
+			sourceColumn: [flow]
+
+		column test_case
+			dataType: string
+			summarizeBy: none
+			sourceColumn: [test_case]
+
+		column expected
+			dataType: string
+			summarizeBy: none
+			sourceColumn: [expected]
+
+		column actual
+			dataType: string
+			summarizeBy: none
+			sourceColumn: [actual]
+
+		column result
+			dataType: string
+			summarizeBy: none
+			sourceColumn: [result]
+
+		partition flow_tests = calculated
+			mode: import
+			source =
+					DATATABLE(
+						"test_no", INTEGER,
+						"flow", STRING,
+						"test_case", STRING,
+						"expected", STRING,
+						"actual", STRING,
+						"result", STRING,
+						{
+						{1, "Delivery check", "Good rows", "2 rows in Deliveries", "2 rows saved", "Passed"},
+						{2, "Delivery check", "Order number is missing", "1 row MISSING_VALUE in Errors", "1 row MISSING_VALUE", "Passed"},
+						{3, "Delivery check", "More delivered than ordered", "1 row WRONG_QUANTITY in Errors", "1 row WRONG_QUANTITY", "Passed"},
+						{4, "Delivery check", "Same order line twice", "1 row DUPLICATE in Errors", "1 row DUPLICATE", "Passed"},
+						{5, "Delivery check", "20 days late", "Saved, plus case Late with priority High", "Saved, case Late, High", "Passed"},
+						{6, "Delivery check", "3 pieces missing", "Saved, plus case Short with priority Normal", "Saved, case Short, Normal", "Passed"},
+						{7, "Delivery check", "File without a table", "Failure message in Messages", "Failure message arrived", "Passed"},
+						{8, "Case approval", "Manager approves", "Case is Accepted", "Case Accepted", "Passed"},
+						{9, "Case approval", "Manager rejects with a comment", "Case is Escalated and the comment is saved", "Escalated, comment saved", "Passed"},
+						{10, "Case approval", "No answer in time", "Reminder in Messages", "2 reminders arrived", "Passed"},
+						{11, "Case approval", "Quick answer", "No reminder", "No reminder came", "Passed"},
+						{12, "Monday report", "Start by hand", "Report numbers match the lists", "15 deliveries, 80.0% on time, 18 errors, 6 open cases", "Passed"}
+						}
+					)

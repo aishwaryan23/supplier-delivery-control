@@ -1,0 +1,89 @@
+createOrReplace
+
+	ref table deliveries
+
+		measure 'Delivery lines' = COUNTROWS(deliveries)
+			formatString: #,0
+
+		measure 'On-time rate' = DIVIDE(CALCULATE([Delivery lines], deliveries[days_late] = 0), [Delivery lines])
+			formatString: 0.0%
+
+		measure 'Complete rate' = DIVIDE(COUNTROWS(FILTER(deliveries, deliveries[delivered_qty] = deliveries[ordered_qty])), [Delivery lines])
+			formatString: 0.0%
+
+		measure 'Error rows' = COUNTROWS(errors)
+			formatString: #,0
+
+		measure 'Error rate' = DIVIDE([Error rows], [Error rows] + [Delivery lines])
+			formatString: 0.0%
+
+		measure 'Average days late' = CALCULATE(AVERAGE(deliveries[days_late]), deliveries[days_late] > 0)
+			formatString: 0.0
+
+		measure 'Open cases' = CALCULATE(COUNTROWS('cases'), 'cases'[status] = "Open")
+			formatString: #,0
+
+		measure 'On-time rate 3 months' = CALCULATE([On-time rate], DATESINPERIOD(dates[Date], MAX(dates[Date]), -3, MONTH))
+			formatString: 0.0%
+
+		measure 'Late lines' = CALCULATE([Delivery lines], deliveries[days_late] > 0) + 0
+			formatString: #,0
+
+		measure 'Order value' = SUMX(deliveries, deliveries[ordered_qty] * deliveries[unit_price])
+			formatString: $#,0
+
+		measure 'Late value' = CALCULATE([Order value], deliveries[days_late] > 0) + 0
+			formatString: $#,0
+
+		measure 'Late value share' = DIVIDE([Late value], [Order value])
+			formatString: 0.0%
+
+		measure 'Missing value' = SUMX(deliveries, (deliveries[ordered_qty] - deliveries[delivered_qty]) * deliveries[unit_price])
+			formatString: $#,0
+
+		measure 'Perfect order rate' = DIVIDE(COUNTROWS(FILTER(deliveries, deliveries[days_late] = 0 && deliveries[delivered_qty] = deliveries[ordered_qty])), [Delivery lines])
+			formatString: 0.0%
+
+		measure 'Share of late lines' = DIVIDE([Late lines], CALCULATE([Late lines], ALLSELECTED(deliveries), ALLSELECTED(suppliers)))
+			formatString: 0.0%
+
+		measure 'On-time target' = 0.95
+			formatString: 0%
+
+		measure 'Change to last year' = IF(HASONEVALUE(dates[Year]), VAR PrevRate = CALCULATE([On-time rate], SAMEPERIODLASTYEAR(dates[Date])) RETURN IF(NOT ISBLANK(PrevRate), [On-time rate] - PrevRate))
+			formatString: +0.0%;-0.0%;0.0%
+
+		measure 'Suppliers below target' = COUNTROWS(FILTER(VALUES(suppliers[supplier_id]), NOT ISBLANK([On-time rate]) && [On-time rate] < [On-time target])) + 0
+			formatString: 0
+
+		measure 'On-time rate of all others' = VAR OtherLines = CALCULATE([Delivery lines], ALLSELECTED(suppliers)) - [Delivery lines] VAR OtherLate = CALCULATE([Late lines], ALLSELECTED(suppliers)) - [Late lines] RETURN DIVIDE(OtherLines - OtherLate, OtherLines)
+			formatString: 0.0%
+
+		measure 'Key message' = VAR Worst = TOPN(1, VALUES(suppliers[supplier_id]), [Late lines], DESC, suppliers[supplier_id], ASC) RETURN IF([Late lines] = 0, "No late deliveries in this selection.", MAXX(Worst, suppliers[supplier_id]) & " causes " & FORMAT(DIVIDE(CALCULATE([Late lines], Worst), [Late lines]), "0%") & " of all late lines. Late orders are worth $" & FORMAT([Late value] / 1000000, "0.0") & " million.")
+
+		column 'Delay group' = SWITCH(TRUE(), deliveries[days_late] = 0, "0 On time", deliveries[days_late] <= 7, "1 to 7 days", deliveries[days_late] <= 14, "8 to 14 days", "More than 14 days")
+			summarizeBy: none
+
+		measure 'Money at risk' = SUMX(deliveries, IF(deliveries[days_late] > 0, deliveries[ordered_qty], deliveries[ordered_qty] - deliveries[delivered_qty]) * deliveries[unit_price])
+			formatString: $#,0
+
+		measure 'Supplier score' = IF([Delivery lines] > 0, 100 * (0.5 * [On-time rate] + 0.25 * [Complete rate] + 0.25 * (1 - [Error rate])))
+			formatString: 0.0
+
+		measure 'Supplier rank' = IF(HASONEVALUE(suppliers[supplier_id]) && [Delivery lines] > 0, RANKX(ALLSELECTED(suppliers[supplier_id]), [Supplier score], , DESC))
+			formatString: 0
+
+		measure 'Number of cases' = COUNTROWS('cases') + 0
+			formatString: #,0
+
+		measure 'Closed case rate' = DIVIDE(CALCULATE(COUNTROWS('cases'), 'cases'[status] = "Closed"), COUNTROWS('cases'))
+			formatString: 0.0%
+
+	ref table dates
+
+		column 'Month start' = DATE(YEAR(dates[Date]), MONTH(dates[Date]), 1)
+			formatString: mmm yyyy
+			summarizeBy: none
+
+		column 'Quarter label' = YEAR(dates[Date]) & " Q" & QUARTER(dates[Date])
+			summarizeBy: none
