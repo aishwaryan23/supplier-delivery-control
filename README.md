@@ -70,7 +70,7 @@ There are two reports on one data model.
 
 ![Overview page](docs/power_bi/1_overview.png)
 
-**2. Suppliers:** a score out of 100 for each supplier, sorted from best to worst, late and on-time lines per supplier, and money at risk.
+**2. Suppliers:** a line chart with the score out of 100 for each supplier, sorted from best to worst, late and on-time lines per supplier, and money at risk.
 
 ![Suppliers page](docs/power_bi/2_suppliers.png)
 

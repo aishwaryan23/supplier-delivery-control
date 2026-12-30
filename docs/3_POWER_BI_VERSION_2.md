@@ -12,7 +12,7 @@ This is the second report. It uses the same data model as the first one, *Suppli
 
 1. **Overview:** key message in words, six cards (on-time rate, perfect orders, late value, late value share, money at risk, open cases),
    on-time rate over 3 months with the 95% target, late value per month, share of late lines by supplier, late value by country.
-2. **Suppliers:** bar chart of the score for each supplier, best first, with scores below 95 in orange, late and on-time lines per supplier,
+2. **Suppliers:** line chart of the score for each supplier, best first, with scores below 95 in orange (the axis does not start at 0), late and on-time lines per supplier,
    money at risk per supplier.
 3. **Causes of delay:** a tree that splits the late lines by supplier, country, shipment mode or item, length of the delays, late lines by country,
    on-time rate by shipment mode.
@@ -21,7 +21,7 @@ This is the second report. It uses the same data model as the first one, *Suppli
 6. **Flow tests:** each test of the three flows with expected and actual result. The table `flow_tests` has no relationship to the other
    tables, so test rows never change the business numbers.
 
-The design is the Power BI theme *Tidal* with black text. Pages 1 to 4 have filters for year and supplier.
+The design is the Power BI theme *Dark* with light text. Pages 1 to 4 have filters for year and supplier.
 
 ## Numbers the report must show (calculated with Python)
 
